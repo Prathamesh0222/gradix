@@ -7,8 +7,10 @@ import { HexColorPicker } from "react-colorful";
 export const Gradient = () => {
   const [color, setColor] = useState<string>("red");
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
-  const [fontSize, setFontSize] = useState<number>(16);
+  const [fontSize, setFontSize] = useState<number>(40);
   const [fontWeight, setFontWeight] = useState(400);
+  const [text, setText] = useState<string>("Player");
+  const [textOpacity, setTextOpacity] = useState("90%");
   const pickupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,6 +60,15 @@ export const Gradient = () => {
             <Input className="bg-background" />
           </div>
           <div className="mt-8">
+            <label className="text-muted-foreground text-sm mb-2 block">
+              Text
+            </label>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="w-full h-24 p-2 bg-background rounded-md resize-none overflow-hidden"
+              placeholder="Enter your text..."
+            />
             <label className="text-muted-foreground text-sm">Font Size</label>
             <Input
               type="range"
@@ -83,6 +94,23 @@ export const Gradient = () => {
               />
               <p className="text-muted-foreground text-sm">{`${fontWeight}`}</p>
             </div>
+            <div className="mt-4">
+              <label className="text-muted-foreground text-sm">
+                Font Weight
+              </label>
+              <Input
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+                value={parseFloat(textOpacity) / 100}
+                onChange={(e) =>
+                  setTextOpacity(`${Math.round(Number(e.target.value) * 100)}%`)
+                }
+                className="w-full h-8 bg-background appearance-none cursor-pointer"
+              />
+              <p className="text-muted-foreground text-sm">{`${textOpacity}`}</p>
+            </div>
           </div>
         </div>
       </div>
@@ -93,13 +121,14 @@ export const Gradient = () => {
             style={{ backgroundColor: color }}
           >
             <div
-              className="flex justify-center "
+              className="flex justify-center items-center h-full"
               style={{
                 fontSize: `${fontSize}px`,
                 fontWeight: fontWeight,
+                opacity: textOpacity,
               }}
             >
-              Sample Text
+              {text}
             </div>
           </div>
         </div>
