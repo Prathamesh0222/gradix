@@ -1,15 +1,14 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 
 export const Gradient = () => {
-  const [color, setColor] = useState<string>("white");
+  const [color, setColor] = useState<string>("red");
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
+  const [fontSize, setFontSize] = useState<number>(16);
   const pickupRef = useRef<HTMLDivElement>(null);
-
-  const handleColor = (color: string) => {
-    setColor(color);
-  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -31,7 +30,7 @@ export const Gradient = () => {
     <div className="grid grid-cols-12 h-screen">
       <div className="col-span-2 flex flex-col justify-center items-center gap-4 border border-gray-100/20 bg-neutral-900 my-2 mx-3 rounded-xl">
         <div className="flex relative items-center gap-3" ref={pickupRef}>
-          <button
+          <Button
             onClick={() => setIsPickerOpen((prev) => !prev)}
             style={{ backgroundColor: color }}
             className="w-8 h-8 rounded-full cursor-pointer"
@@ -53,16 +52,36 @@ export const Gradient = () => {
                 />
               </div>
             )}
-          </button>
-          <input className="border rounded-xl p-2" />
+          </Button>
+          <Input className="border rounded-xl p-2" />
+        </div>
+        <div>
+          <label>Font Size {fontSize}px</label>
+          <Input
+            type="range"
+            min="8"
+            max="72"
+            value={fontSize}
+            onChange={(e) => setFontSize(Number(e.target.value))}
+            className="w-full"
+          />
         </div>
       </div>
       <div className="col-span-10 my-2 mr-3 rounded-xl border border-gray-100/20 bg-neutral-900">
         <div className="flex justify-center items-center h-full">
           <div
-            className="w-3/4 h-3/4 rounded-lg shadow-lg"
+            className="w-2/4 h-2/4 rounded-lg shadow-lg"
             style={{ backgroundColor: color }}
-          ></div>
+          >
+            <div
+              className="flex justify-center "
+              style={{
+                fontSize: `${fontSize}px`,
+              }}
+            >
+              Sample Text
+            </div>
+          </div>
         </div>
       </div>
     </div>
