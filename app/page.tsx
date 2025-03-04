@@ -1,4 +1,9 @@
+import { Gradient } from "./components/gradient";
+
 export default function Home() {
-  return <div>hi there</div>;
+  return (
+    <div>
+      <Gradient />
+    </div>
+  );
 }
-``;
