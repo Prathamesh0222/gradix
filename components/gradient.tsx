@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PaintBucket, Share, Text } from "lucide-react";
+import { Moon, PaintBucket, Share, Sun, Text } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { useTheme } from "next-themes";
@@ -50,33 +50,38 @@ export const Gradient = () => {
 
   return (
     <div className="grid grid-cols-12 h-screen">
-      <div className="md:col-span-2 lg:col-span-2 flex flex-col gap-4 my-2 mx-3">
-        <div className="flex justify-center items-center gap-4 border border-gray-100/20 bg-neutral-900 rounded-xl p-4">
+      <div className="md:col-span-4 lg:col-span-2 flex flex-col gap-4 my-2 mx-3">
+        <div className="flex justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
           <Button
             onClick={() => setSelectType({ type: "Text" })}
             className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
           >
-            <Text className="text-white" />
+            <Text className="dark:text-white text-black" />
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Gradient" })}
             className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
           >
-            <PaintBucket className="text-white" />
+            <PaintBucket className="dark:text-white text-black" />
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Export" })}
             className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
           >
-            <Share className="text-white" />
+            <Share className="dark:text-white text-black" />
           </Button>
           <Button
+            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
-            {theme === "light" ? "🌙" : "☀️"}
+            {theme === "light" ? (
+              <Moon className="text-black" />
+            ) : (
+              <Sun className="text-white" />
+            )}
           </Button>
         </div>
-        <div className="flex flex-col justify-center items-center gap-4 border border-gray-100/20 bg-neutral-900 rounded-xl p-4">
+        <div className="flex flex-col justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
           {selectType?.type === "Text" && (
             <div className="max-w-7xl mx-auto">
               <div className="relative" ref={pickupRef}>
@@ -202,7 +207,7 @@ export const Gradient = () => {
           {selectType?.type === "Export" && <div>hello there</div>}
         </div>
       </div>
-      <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border border-gray-100/20 bg-neutral-900">
+      <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900">
         <div className="flex justify-center items-center h-full">
           <div
             className="w-2/4 h-2/4 rounded-lg shadow-lg"
