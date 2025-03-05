@@ -6,11 +6,14 @@ import { HexColorPicker } from "react-colorful";
 
 export const Gradient = () => {
   const [color, setColor] = useState<string>("red");
-  const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
+  const [isColorPickerOpen, setIsColorPickerOpen] = useState<boolean>(false);
+  const [isTextColorPickerOpen, setIsTextColorPickerOpen] =
+    useState<boolean>(false);
   const [fontSize, setFontSize] = useState<number>(40);
-  const [fontWeight, setFontWeight] = useState(400);
+  const [fontWeight, setFontWeight] = useState<number>(400);
   const [text, setText] = useState<string>("Player");
-  const [textOpacity, setTextOpacity] = useState("90%");
+  const [textOpacity, setTextOpacity] = useState<string>("90%");
+  const [textColor, setTextColor] = useState<string>("white");
   const pickupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,7 +22,8 @@ export const Gradient = () => {
         pickupRef.current &&
         !pickupRef.current.contains(event.target as Node)
       ) {
-        setIsPickerOpen(false);
+        setIsColorPickerOpen(false);
+        setIsTextColorPickerOpen(false);
       }
     };
 
@@ -35,28 +39,23 @@ export const Gradient = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex relative items-center gap-3" ref={pickupRef}>
             <Button
-              onClick={() => setIsPickerOpen((prev) => !prev)}
+              onClick={() => setIsColorPickerOpen((prev) => !prev)}
               style={{ backgroundColor: color }}
               className="w-8 h-8 rounded-full cursor-pointer"
-            >
-              {isPickerOpen && (
-                <div
-                  className="absolute top-12 left-1/2 transform -translate-x-1/2 z-10"
-                  onMouseDown={(e) => e.preventDefault()}
-                >
-                  <HexColorPicker
-                    color={color}
-                    onChange={setColor}
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                  />
-                </div>
-              )}
-            </Button>
+            ></Button>
+            {isColorPickerOpen && (
+              <div
+                className="absolute top-12 left-1/2 transform -translate-x-1/2 z-10"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <HexColorPicker
+                  color={color}
+                  onChange={setColor}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
+            )}
             <Input className="bg-background" />
           </div>
           <div className="mt-8">
@@ -69,6 +68,26 @@ export const Gradient = () => {
               className="w-full h-24 p-2 bg-background rounded-md resize-none overflow-hidden"
               placeholder="Enter your text..."
             />
+            <div className="relative">
+              <Button
+                onClick={() => setIsTextColorPickerOpen((prev) => !prev)}
+                style={{ backgroundColor: textColor }}
+                className="w-8 h-8 rounded-full cursor-pointer"
+              ></Button>
+              {isTextColorPickerOpen && (
+                <div
+                  className="absolute top-12 left-0 z-10"
+                  onMouseDown={(e) => e.preventDefault()}
+                >
+                  <HexColorPicker
+                    color={textColor}
+                    onChange={setTextColor}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+              )}
+            </div>
             <label className="text-muted-foreground text-sm">Font Size</label>
             <Input
               type="range"
@@ -96,7 +115,7 @@ export const Gradient = () => {
             </div>
             <div className="mt-4">
               <label className="text-muted-foreground text-sm">
-                Font Weight
+                Text Opacity
               </label>
               <Input
                 type="range"
@@ -126,6 +145,7 @@ export const Gradient = () => {
                 fontSize: `${fontSize}px`,
                 fontWeight: fontWeight,
                 opacity: textOpacity,
+                color: textColor,
               }}
             >
               {text}
