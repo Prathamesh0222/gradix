@@ -15,6 +15,7 @@ export const Gradient = () => {
   const [textOpacity, setTextOpacity] = useState<string>("90%");
   const [textColor, setTextColor] = useState<string>("white");
   const pickupRef = useRef<HTMLDivElement>(null);
+  const textColorPickupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -23,6 +24,12 @@ export const Gradient = () => {
         !pickupRef.current.contains(event.target as Node)
       ) {
         setIsColorPickerOpen(false);
+      }
+
+      if (
+        textColorPickupRef.current &&
+        !textColorPickupRef.current.contains(event.target as Node)
+      ) {
         setIsTextColorPickerOpen(false);
       }
     };
@@ -35,7 +42,7 @@ export const Gradient = () => {
 
   return (
     <div className="grid grid-cols-12 h-screen">
-      <div className="col-span-2 flex flex-col justify-center items-center gap-4 border border-gray-100/20 bg-neutral-900 my-2 mx-3 rounded-xl">
+      <div className="md:col-span-4 lg:col-span-2 flex flex-col justify-center items-center gap-4 border border-gray-100/20 bg-neutral-900 my-2 mx-3 rounded-xl">
         <div className="max-w-7xl mx-auto">
           <div className="flex relative items-center gap-3" ref={pickupRef}>
             <Button
@@ -68,7 +75,7 @@ export const Gradient = () => {
               className="w-full h-24 p-2 bg-background rounded-md resize-none overflow-hidden"
               placeholder="Enter your text..."
             />
-            <div className="relative">
+            <div className="relative" ref={textColorPickupRef}>
               <Button
                 onClick={() => setIsTextColorPickerOpen((prev) => !prev)}
                 style={{ backgroundColor: textColor }}
@@ -133,7 +140,7 @@ export const Gradient = () => {
           </div>
         </div>
       </div>
-      <div className="col-span-10 my-2 mr-3 rounded-xl border border-gray-100/20 bg-neutral-900">
+      <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border border-gray-100/20 bg-neutral-900">
         <div className="flex justify-center items-center h-full">
           <div
             className="w-2/4 h-2/4 rounded-lg shadow-lg"
