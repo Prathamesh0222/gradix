@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Moon, PaintBucket, Share, Sun, Text } from "lucide-react";
+import { Cross, Moon, PaintBucket, Share, Sun, Text, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { useTheme } from "next-themes";
@@ -20,10 +20,24 @@ export const Gradient = () => {
   const [text, setText] = useState<string>("Player");
   const [textOpacity, setTextOpacity] = useState<string>("90%");
   const [textColor, setTextColor] = useState<string>("#ffffff");
-  const [selectType, setSelectType] = useState<ContentTypes>();
+  const [selectType, setSelectType] = useState<ContentTypes>({ type: "Text" });
   const pickupRef = useRef<HTMLDivElement>(null);
   const textColorPickupRef = useRef<HTMLDivElement>(null);
   const { setTheme, theme } = useTheme();
+  const [gradientColors, setGradientColors] = useState<string[]>([
+    "#ff0000",
+    "#0000ff",
+  ]);
+  const [gradientDirection, setGradientDirection] = useState<number>(90);
+  const [openColorPickerIndex, setOpenColorPickerIndex] = useState<
+    number | null
+  >(null);
+
+  const generateGradientCSS = () => {
+    return `linear-gradient(${gradientDirection}deg, ${gradientColors.join(
+      ", "
+    )})`;
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -71,8 +85,8 @@ export const Gradient = () => {
             <Share className="dark:text-white text-black" />
           </Button>
           <Button
-            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
           >
             {theme === "light" ? (
               <Moon className="text-black" />
@@ -203,7 +217,72 @@ export const Gradient = () => {
               </div>
             </div>
           )}
-          {selectType?.type === "Gradient" && <div>hi there</div>}
+          {selectType?.type === "Gradient" && (
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm text-muted-foreground">
+                  Gradient Direction
+                </label>
+                <Input
+                  type="range"
+                  min={"0"}
+                  max={"360"}
+                  value={gradientDirection}
+                  onChange={(e) => setGradientDirection(Number(e.target.value))}
+                  className="w-full h-8 bg-background appearance-none cursor-pointer"
+                />
+                <p className="text-muted-foreground text-sm">{`${gradientDirection}°`}</p>
+              </div>
+              <div>
+                {gradientColors.map((color, index) => (
+                  <div key={index} className="flex items-center gap-2 relative">
+                    <Button
+                      onClick={() => setOpenColorPickerIndex(index)}
+                      style={{ backgroundColor: color }}
+                      className="w-8 h-8 rounded-full cursor-pointer"
+                    />
+                    <button
+                      onClick={() => {
+                        const newColors = gradientColors.filter(
+                          (_, i) => i !== index
+                        );
+                        setGradientColors(newColors);
+                      }}
+                      className="text-red-500 hover:text-red-600"
+                    >
+                      <X />
+                    </button>
+                    {openColorPickerIndex === index && (
+                      <div className="absolute top-10 left-0 z-10">
+                        <HexColorPicker
+                          color={color}
+                          onChange={(newColor) => {
+                            const newColors = [...gradientColors];
+                            newColors[index] = newColor;
+                            setGradientColors(newColors);
+                          }}
+                        />
+                        <button
+                          onClick={() => setOpenColorPickerIndex(null)}
+                          className="mt-2 px-2 py-1 bg-neutral-800 rounded"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <button
+                  onClick={() =>
+                    setGradientColors([...gradientColors, "#000000"])
+                  }
+                  className="px-2 py-1 bg-neutral-800 rounded mt-2"
+                >
+                  Add Color
+                </button>
+              </div>
+            </div>
+          )}
           {selectType?.type === "Export" && <div>hello there</div>}
         </div>
       </div>
@@ -211,7 +290,10 @@ export const Gradient = () => {
         <div className="flex justify-center items-center h-full">
           <div
             className="w-2/4 h-2/4 rounded-lg shadow-lg"
-            style={{ backgroundColor: color }}
+            style={{
+              background:
+                selectType?.type === "Gradient" ? generateGradientCSS() : color,
+            }}
           >
             <div
               className="flex justify-center items-center h-full"
