@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Cross, Moon, PaintBucket, Share, Sun, Text, X } from "lucide-react";
+import { Moon, PaintBucket, Plus, Share, Sun, Text, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { useTheme } from "next-themes";
@@ -11,8 +11,6 @@ interface ContentTypes {
 }
 
 export const Gradient = () => {
-  const [color, setColor] = useState<string>("red");
-  const [isColorPickerOpen, setIsColorPickerOpen] = useState<boolean>(false);
   const [isTextColorPickerOpen, setIsTextColorPickerOpen] =
     useState<boolean>(false);
   const [fontSize, setFontSize] = useState<number>(40);
@@ -41,13 +39,6 @@ export const Gradient = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        pickupRef.current &&
-        !pickupRef.current.contains(event.target as Node)
-      ) {
-        setIsColorPickerOpen(false);
-      }
-
       if (
         textColorPickupRef.current &&
         !textColorPickupRef.current.contains(event.target as Node)
@@ -98,36 +89,6 @@ export const Gradient = () => {
         <div className="flex flex-col justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
           {selectType?.type === "Text" && (
             <div className="max-w-7xl mx-auto">
-              <div className="relative" ref={pickupRef}>
-                <label className="text-sm text-muted-foreground">
-                  Background Color
-                </label>
-                <div className="flex items-center gap-3 mt-1">
-                  <Button
-                    onClick={() => setIsColorPickerOpen((prev) => !prev)}
-                    style={{ backgroundColor: color }}
-                    className="w-8 h-8 rounded-full cursor-pointer"
-                  ></Button>
-                  {isColorPickerOpen && (
-                    <div
-                      className="absolute top-12 left-1/2 transform -translate-x-1/2 z-10"
-                      onMouseDown={(e) => e.preventDefault()}
-                    >
-                      <HexColorPicker
-                        color={color}
-                        onChange={setColor}
-                        onMouseDown={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </div>
-                  )}
-                  <Input
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="bg-background rounded-xl"
-                  />
-                </div>
-              </div>
               <div className="mt-5">
                 <label className="text-muted-foreground text-sm mb-2 block">
                   Text
@@ -218,68 +179,85 @@ export const Gradient = () => {
             </div>
           )}
           {selectType?.type === "Gradient" && (
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm text-muted-foreground">
+            <div className="space-y-6">
+              <div className="bg-background/50 p-4 rounded-lg border border-border">
+                <label className="text-sm font-medium text-foreground/80 mb-2 block">
                   Gradient Direction
                 </label>
-                <Input
-                  type="range"
-                  min={"0"}
-                  max={"360"}
-                  value={gradientDirection}
-                  onChange={(e) => setGradientDirection(Number(e.target.value))}
-                  className="w-full h-8 bg-background appearance-none cursor-pointer"
-                />
-                <p className="text-muted-foreground text-sm">{`${gradientDirection}°`}</p>
-              </div>
-              <div>
-                {gradientColors.map((color, index) => (
-                  <div key={index} className="flex items-center gap-2 relative">
-                    <Button
-                      onClick={() => setOpenColorPickerIndex(index)}
-                      style={{ backgroundColor: color }}
-                      className="w-8 h-8 rounded-full cursor-pointer"
-                    />
-                    <button
-                      onClick={() => {
-                        const newColors = gradientColors.filter(
-                          (_, i) => i !== index
-                        );
-                        setGradientColors(newColors);
-                      }}
-                      className="text-red-500 hover:text-red-600"
-                    >
-                      <X />
-                    </button>
-                    {openColorPickerIndex === index && (
-                      <div className="absolute top-10 left-0 z-10">
-                        <HexColorPicker
-                          color={color}
-                          onChange={(newColor) => {
-                            const newColors = [...gradientColors];
-                            newColors[index] = newColor;
-                            setGradientColors(newColors);
-                          }}
-                        />
-                        <button
-                          onClick={() => setOpenColorPickerIndex(null)}
-                          className="mt-2 px-2 py-1 bg-neutral-800 rounded"
-                        >
-                          Close
-                        </button>
-                      </div>
-                    )}
+                <div className="flex items-center gap-4">
+                  <Input
+                    type="range"
+                    min="0"
+                    max="360"
+                    value={gradientDirection}
+                    onChange={(e) =>
+                      setGradientDirection(Number(e.target.value))
+                    }
+                    className="w-full bg-background rounded-full appearance-none cursor-pointer"
+                  />
+                  <div className="w-16 px-3 py-1.5 bg-background rounded-md text-sm text-foreground/80 border border-border">
+                    {gradientDirection}°
                   </div>
-                ))}
-                <button
-                  onClick={() =>
-                    setGradientColors([...gradientColors, "#000000"])
-                  }
-                  className="px-2 py-1 bg-neutral-800 rounded mt-2"
-                >
-                  Add Color
-                </button>
+                </div>
+              </div>
+
+              <div className="bg-background/50 p-4 rounded-lg border border-border">
+                <label className="text-sm font-medium text-foreground/80 mb-2 block">
+                  Gradient Colors
+                </label>
+                <div className="space-y-3">
+                  {gradientColors.map((color, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center gap-3 relative"
+                    >
+                      <Button
+                        onClick={() => setOpenColorPickerIndex(index)}
+                        style={{ backgroundColor: color }}
+                        className="w-9 h-9 rounded-full cursor-pointer border-2 border-background shadow-sm hover:scale-105 transition-transform"
+                      />
+                      <button
+                        onClick={() => {
+                          const newColors = gradientColors.filter(
+                            (_, i) => i !== index
+                          );
+                          setGradientColors(newColors);
+                        }}
+                        className="p-1.5 rounded-md hover:bg-red-500/10 text-red-500 hover:text-red-600 transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                      {openColorPickerIndex === index && (
+                        <div className="absolute top-12 left-0 z-10 bg-background p-4 rounded-lg shadow-lg border">
+                          <HexColorPicker
+                            color={color}
+                            onChange={(newColor) => {
+                              const newColors = [...gradientColors];
+                              newColors[index] = newColor;
+                              setGradientColors(newColors);
+                            }}
+                            className="w-full"
+                          />
+                          <button
+                            onClick={() => setOpenColorPickerIndex(null)}
+                            className="mt-2 w-full px-3 py-1.5 text-sm bg-background hover:bg-background/80 rounded-md border border-border transition-colors"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    onClick={() =>
+                      setGradientColors([...gradientColors, "#000000"])
+                    }
+                    className="w-full px-3 py-1.5 text-sm bg-background hover:bg-background/80 rounded-md border flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Color
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -291,8 +269,7 @@ export const Gradient = () => {
           <div
             className="w-2/4 h-2/4 rounded-lg shadow-lg"
             style={{
-              background:
-                selectType?.type === "Gradient" ? generateGradientCSS() : color,
+              background: generateGradientCSS(),
             }}
           >
             <div
