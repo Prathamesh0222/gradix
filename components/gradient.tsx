@@ -1,7 +1,17 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Moon, PaintBucket, Plus, Share, Sun, Text, X } from "lucide-react";
+import {
+  Monitor,
+  Moon,
+  PaintBucket,
+  Plus,
+  Share,
+  Smartphone,
+  Sun,
+  Text,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { useTheme } from "next-themes";
@@ -13,13 +23,13 @@ interface ContentTypes {
 export const Gradient = () => {
   const [isTextColorPickerOpen, setIsTextColorPickerOpen] =
     useState<boolean>(false);
+  const [isPhonePreview, setIsPhonePreview] = useState<boolean>(false);
   const [fontSize, setFontSize] = useState<number>(40);
   const [fontWeight, setFontWeight] = useState<number>(400);
   const [text, setText] = useState<string>("Player");
   const [textOpacity, setTextOpacity] = useState<string>("90%");
   const [textColor, setTextColor] = useState<string>("#ffffff");
   const [selectType, setSelectType] = useState<ContentTypes>({ type: "Text" });
-  const pickupRef = useRef<HTMLDivElement>(null);
   const textColorPickupRef = useRef<HTMLDivElement>(null);
   const { setTheme, theme } = useTheme();
   const [gradientColors, setGradientColors] = useState<string[]>([
@@ -56,33 +66,39 @@ export const Gradient = () => {
   return (
     <div className="grid grid-cols-12 h-screen">
       <div className="md:col-span-4 lg:col-span-2 flex flex-col gap-4 my-2 mx-3">
-        <div className="flex justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
+        <div className="flex justify-center items-center gap-3 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow">
           <Button
             onClick={() => setSelectType({ type: "Text" })}
-            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+              selectType.type === "Text" ? "ring-2 ring-primary/50" : ""
+            }`}
           >
-            <Text className="dark:text-white text-black" />
+            <Text className="w-5 h-5 dark:text-white text-black" />
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Gradient" })}
-            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+              selectType.type === "Gradient" ? "ring-2 ring-primary/50" : ""
+            }`}
           >
-            <PaintBucket className="dark:text-white text-black" />
+            <PaintBucket className="w-5 h-5 dark:text-white text-black" />
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Export" })}
-            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+              selectType.type === "Export" ? "ring-2 ring-primary/50" : ""
+            }`}
           >
-            <Share className="dark:text-white text-black" />
+            <Share className="w-5 h-5 dark:text-white text-black" />
           </Button>
           <Button
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="bg-background hover:bg-secondary cursor-pointer transition-colors hover:duration-200"
+            className="p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200"
           >
             {theme === "light" ? (
-              <Moon className="text-black" />
+              <Moon className="w-5 h-5 text-black" />
             ) : (
-              <Sun className="text-white" />
+              <Sun className="w-5 h-5 text-white" />
             )}
           </Button>
         </div>
@@ -281,21 +297,36 @@ export const Gradient = () => {
           {selectType?.type === "Export" && <div>hello there</div>}
         </div>
       </div>
-      <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900">
-        <div className="flex justify-center items-center h-full">
+      <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 relative">
+        <div className="absolute top-4 right-4 z-10">
+          <button
+            onClick={() => setIsPhonePreview(!isPhonePreview)}
+            className="p-2 rounded-lg bg-background hover:bg-secondary/80 transition-all duration-200 border shadow-sm"
+          >
+            {isPhonePreview ? (
+              <Monitor className="w-5 h-5" />
+            ) : (
+              <Smartphone className="w-5 h-5" />
+            )}
+          </button>
+        </div>
+        <div className="flex justify-center items-center h-full p-8">
           <div
-            className="w-2/4 h-2/4 rounded-lg shadow-lg"
+            className={`${
+              isPhonePreview ? "w-[300px] h-[600px]" : "w-3/4 h-3/4"
+            } rounded-2xl shadow-2xl transform transition-all duration-300 ease-in-out overflow-hidden relative`}
             style={{
               background: generateGradientCSS(),
             }}
           >
             <div
-              className="flex justify-center items-center h-full"
+              className="flex justify-center items-center h-full p-8"
               style={{
                 fontSize: `${fontSize}px`,
                 fontWeight: fontWeight,
                 opacity: textOpacity,
                 color: textColor,
+                textShadow: "2px 2px 4px rgba(0,0,0,0.2)",
               }}
             >
               {text}
