@@ -89,29 +89,35 @@ export const Gradient = () => {
         <div className="flex flex-col justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
           {selectType?.type === "Text" && (
             <div className="max-w-7xl mx-auto">
-              <div className="mt-5">
-                <label className="text-muted-foreground text-sm mb-2 block">
-                  Text
-                </label>
-                <textarea
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  className="w-full h-24 p-2 bg-background rounded-md resize-none overflow-hidden"
-                  placeholder="Enter your text..."
-                />
-                <div className="my-4" ref={textColorPickupRef}>
-                  <label className="text-sm text-muted-foreground">
+              <div className="mt-5 space-y-6">
+                <div className="bg-background/50 p-4 rounded-lg border border-border">
+                  <label className="text-sm font-medium text-foreground/80 mb-2 block">
+                    Text Content
+                  </label>
+                  <textarea
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    className="w-full h-24 p-3 bg-background rounded-lg border focus:ring-2 focus:ring-primary/50 focus:border-primary resize-none transition-all"
+                    placeholder="Enter your text..."
+                  />
+                </div>
+
+                <div
+                  className="bg-background/50 p-4 rounded-lg border border-border"
+                  ref={textColorPickupRef}
+                >
+                  <label className="text-sm font-medium text-foreground/80 mb-2 block">
                     Text Color
                   </label>
-                  <div className="flex gap-3 relative mt-1">
+                  <div className="flex items-center gap-3">
                     <Button
                       onClick={() => setIsTextColorPickerOpen((prev) => !prev)}
                       style={{ backgroundColor: textColor }}
-                      className="w-8 h-8 rounded-full cursor-pointer"
-                    ></Button>
+                      className="w-9 h-9 rounded-full cursor-pointer border-2 border-background shadow-sm hover:scale-105 transition-transform"
+                    />
                     {isTextColorPickerOpen && (
                       <div
-                        className="absolute top-12 left-0 z-10"
+                        className="absolute top-20 left-4 z-10 shadow-xl rounded-lg overflow-hidden"
                         onMouseDown={(e) => e.preventDefault()}
                       >
                         <HexColorPicker
@@ -125,55 +131,66 @@ export const Gradient = () => {
                     <Input
                       value={textColor}
                       onChange={(e) => setTextColor(e.target.value)}
-                      className="bg-background rounded-xl"
+                      className="bg-background rounded-lg border focus:ring-2 focus:ring-primary/50 focus:border-primary"
                     />
                   </div>
                 </div>
-                <label className="text-muted-foreground text-sm">
-                  Font Size
-                </label>
-                <Input
-                  type="range"
-                  min="8"
-                  max="72"
-                  value={fontSize}
-                  onChange={(e) => setFontSize(Number(e.target.value))}
-                  className="w-full h-8 bg-background appearance-none cursor-pointer rounded-xl"
-                />
-                <p className="text-muted-foreground text-sm">{`${fontSize}px`}</p>
-                <div className="mt-4">
-                  <label className="text-muted-foreground text-sm">
+
+                <div className="bg-background/50 p-4 rounded-lg border border-border">
+                  <label className="text-sm font-medium text-foreground/80 mb-2 block">
+                    Font Size
+                  </label>
+                  <div className="space-y-2">
+                    <Input
+                      type="range"
+                      min="8"
+                      max="72"
+                      value={fontSize}
+                      onChange={(e) => setFontSize(Number(e.target.value))}
+                      className="w-full bg-background rounded-full appearance-none cursor-pointer"
+                    />
+                    <p className="text-sm text-foreground/80">{`${fontSize}px`}</p>
+                  </div>
+                </div>
+
+                <div className="bg-background/50 p-4 rounded-lg border border-border">
+                  <label className="text-sm font-medium text-foreground/80 mb-2 block">
                     Font Weight
                   </label>
-                  <Input
-                    type="range"
-                    min="100"
-                    max="900"
-                    step={"100"}
-                    value={fontWeight}
-                    onChange={(e) => setFontWeight(Number(e.target.value))}
-                    className="w-full h-8 bg-background appearance-none cursor-pointer rounded-xl"
-                  />
-                  <p className="text-muted-foreground text-sm">{`${fontWeight}`}</p>
+                  <div className="space-y-2">
+                    <Input
+                      type="range"
+                      min="100"
+                      max="900"
+                      step="100"
+                      value={fontWeight}
+                      onChange={(e) => setFontWeight(Number(e.target.value))}
+                      className="w-full bg-background rounded-full appearance-none cursor-pointer"
+                    />
+                    <p className="text-sm text-foreground/80">{`${fontWeight}`}</p>
+                  </div>
                 </div>
-                <div className="mt-4">
-                  <label className="text-muted-foreground text-sm">
+
+                <div className="bg-background/50 p-4 rounded-lg border border-border">
+                  <label className="text-sm font-medium text-foreground/80 mb-2 block">
                     Text Opacity
                   </label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.1"
-                    value={parseFloat(textOpacity) / 100}
-                    onChange={(e) =>
-                      setTextOpacity(
-                        `${Math.round(Number(e.target.value) * 100)}%`
-                      )
-                    }
-                    className="w-full h-8 bg-background appearance-none cursor-pointer rounded-xl"
-                  />
-                  <p className="text-muted-foreground text-sm">{`${textOpacity}`}</p>
+                  <div className="space-y-2">
+                    <Input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value={parseFloat(textOpacity) / 100}
+                      onChange={(e) =>
+                        setTextOpacity(
+                          `${Math.round(Number(e.target.value) * 100)}%`
+                        )
+                      }
+                      className="w-full bg-background rounded-full appearance-none cursor-pointer"
+                    />
+                    <p className="text-sm text-foreground/80">{`${textOpacity}`}</p>
+                  </div>
                 </div>
               </div>
             </div>
