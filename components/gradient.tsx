@@ -249,6 +249,16 @@ export const Gradient = () => {
                         style={{ backgroundColor: color }}
                         className="w-9 h-9 rounded-full cursor-pointer border-2 border-background shadow-sm hover:scale-105 transition-transform"
                       />
+                      <Input
+                        type="text"
+                        value={color}
+                        onChange={(e) => {
+                          const newColors = [...gradientColors];
+                          newColors[index] = e.target.value;
+                          setGradientColors(newColors);
+                        }}
+                        className="px-2 py-1.5 text-sm bg-background rounded-md border border-border"
+                      />
                       <button
                         onClick={() => {
                           const newColors = gradientColors.filter(
