@@ -15,6 +15,7 @@ import { TextTools } from "./TextTools";
 import { useTextStore } from "@/app/store/textState";
 import { GradientTools } from "./GradientTools";
 import { useGradientState } from "@/app/store/gradientState";
+import domToImage from "dom-to-image";
 
 interface ContentTypes {
   type: "Gradient" | "Text" | "Export";
@@ -26,6 +27,41 @@ export const Gradient = () => {
   const [selectType, setSelectType] = useState<ContentTypes>({ type: "Text" });
   const { setTheme, theme } = useTheme();
   const { gradientDirection, gradientColors } = useGradientState();
+  const [resolution, setResolution] = useState<"720p" | "1080p" | "4k">(
+    "1080p"
+  );
+
+  const handleExport = async () => {
+    const element = document.querySelector(".gradient-preview") as HTMLElement;
+    if (!element) {
+      console.error("Element not found!");
+      return;
+    }
+
+    const resolutions = {
+      "720p": { width: 1280, height: 720 },
+      "1080p": { width: 1920, height: 1080 },
+      "4k": { width: 3840, height: 2160 },
+    };
+
+    const { width, height } = resolutions[resolution];
+
+    try {
+      const image = await domToImage.toPng(element, {
+        quality: 1,
+        bgcolor: "#ffffff",
+        width,
+        height,
+      });
+
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = `gradient_${resolution}.png`;
+      link.click();
+    } catch (error) {
+      console.error("Error generating image:", error);
+    }
+  };
 
   const generateGradientCSS = () => {
     return `linear-gradient(${gradientDirection}deg, ${gradientColors.join(
@@ -75,7 +111,41 @@ export const Gradient = () => {
         <div className="flex flex-col justify-center items-center gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl p-4">
           {selectType?.type === "Text" && <TextTools />}
           {selectType?.type === "Gradient" && <GradientTools />}
-          {selectType?.type === "Export" && <div>hello there</div>}
+          {selectType?.type === "Export" && (
+            <div className="w-full space-y-4">
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => setResolution("720p")}
+                  className={`flex-1 ${
+                    resolution === "720p" ? "bg-primary text-white" : ""
+                  }`}
+                >
+                  720p
+                </Button>
+                <Button
+                  onClick={() => setResolution("1080p")}
+                  className={`flex-1 ${
+                    resolution === "1080p"
+                      ? "bg-primary text-white dark:text-black"
+                      : ""
+                  }`}
+                >
+                  1080p
+                </Button>
+                <Button
+                  onClick={() => setResolution("4k")}
+                  className={`flex-1 ${
+                    resolution === "4k" ? "bg-primary text-white" : ""
+                  }`}
+                >
+                  4K
+                </Button>
+              </div>
+              <Button onClick={handleExport} className="w-full">
+                Download Gradient ({resolution})
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       <div className="md:col-span-8 lg:col-span-10 my-2 mr-3 rounded-xl border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 relative">
@@ -95,7 +165,7 @@ export const Gradient = () => {
           <div
             className={`${
               isPhonePreview ? "w-[300px] h-[600px]" : "w-3/4 h-3/4"
-            } rounded-2xl shadow-2xl transform transition-all duration-300 ease-in-out overflow-hidden relative`}
+            } flex justify-center text-center items-center rounded-2xl shadow-2xl transform transition-all duration-300 ease-in-out overflow-hidden relative gradient-preview`}
             style={{
               background: generateGradientCSS(),
             }}
