@@ -1,0 +1,102 @@
+import { useGradientState } from "@/app/store/gradientState";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { HexColorPicker } from "react-colorful";
+import { Plus, X } from "lucide-react";
+
+export const GradientTools = () => {
+  const {
+    gradientColors,
+    openColorPickerIndex,
+    gradientDirection,
+    setGradientDirection,
+    setGradientColors,
+    setOpenColorPickerIndex,
+  } = useGradientState();
+  return (
+    <div className="space-y-6">
+      <div className="bg-background/50 p-4 rounded-lg border border-border">
+        <label className="text-sm font-medium text-foreground/80 mb-2 block">
+          Gradient Direction
+        </label>
+        <div className="flex items-center gap-4">
+          <Input
+            type="range"
+            min="0"
+            max="360"
+            value={gradientDirection}
+            onChange={(e) => setGradientDirection(Number(e.target.value))}
+            className="w-full bg-background rounded-full appearance-none cursor-pointer"
+          />
+          <div className="w-16 px-3 py-1.5 bg-background rounded-md text-sm text-foreground/80 border border-border">
+            {gradientDirection}°
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-background/50 p-4 rounded-lg border border-border">
+        <label className="text-sm font-medium text-foreground/80 mb-2 block">
+          Gradient Colors
+        </label>
+        <div className="space-y-3">
+          {gradientColors.map((color, index) => (
+            <div key={index} className="flex items-center gap-3 relative">
+              <Button
+                onClick={() => setOpenColorPickerIndex(index)}
+                style={{ backgroundColor: color }}
+                className="w-9 h-9 rounded-full cursor-pointer border-2 border-background shadow-sm hover:scale-105 transition-transform"
+              />
+              <Input
+                type="text"
+                value={color}
+                onChange={(e) => {
+                  const newColors = [...gradientColors];
+                  newColors[index] = e.target.value;
+                  setGradientColors(newColors);
+                }}
+                className="px-2 py-1.5 text-sm bg-background rounded-md border border-border"
+              />
+              <button
+                onClick={() => {
+                  const newColors = gradientColors.filter(
+                    (_, i) => i !== index
+                  );
+                  setGradientColors(newColors);
+                }}
+                className="p-1.5 rounded-md hover:bg-red-500/10 text-red-500 hover:text-red-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              {openColorPickerIndex === index && (
+                <div className="absolute top-12 left-0 z-10 bg-background p-4 rounded-lg shadow-lg border">
+                  <HexColorPicker
+                    color={color}
+                    onChange={(newColor) => {
+                      const newColors = [...gradientColors];
+                      newColors[index] = newColor;
+                      setGradientColors(newColors);
+                    }}
+                    className="w-full"
+                  />
+                  <button
+                    onClick={() => setOpenColorPickerIndex(null)}
+                    className="mt-2 w-full px-3 py-1.5 text-sm bg-background hover:bg-background/80 rounded-md border border-border transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+          <button
+            onClick={() => setGradientColors([...gradientColors, "#000000"])}
+            className="w-full px-3 py-1.5 text-sm bg-background hover:bg-background/80 rounded-md border flex items-center justify-center gap-1 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Color
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
