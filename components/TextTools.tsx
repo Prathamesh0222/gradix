@@ -2,7 +2,7 @@ import { HexColorPicker } from "react-colorful";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useEffect, useRef, useState } from "react";
-import { useTextStore } from "@/app/store/textAtom";
+import { useTextStore } from "@/app/store/textState";
 
 export const TextTools = () => {
   const {
