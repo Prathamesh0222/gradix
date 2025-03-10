@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
+  Command,
   Monitor,
   Moon,
   PaintBucket,
@@ -37,6 +38,14 @@ export const Gradient = () => {
   return (
     <div className="grid grid-cols-12 h-screen">
       <div className="md:col-span-4 lg:col-span-2 flex flex-col gap-4 my-2 mx-3">
+        <div className="flex items-center border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow">
+          <div className="flex gap-2">
+            <div className="bg-blue-700 p-1.5 rounded-full">
+              <Command className="text-white w-5 h-5" />
+            </div>
+            <h1 className="text-xl font-semibold">Gradix</h1>
+          </div>
+        </div>
         <div className="flex justify-center items-center gap-3 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow">
           <Button
             onClick={() => setSelectType({ type: "Text" })}
