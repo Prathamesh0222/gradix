@@ -46,10 +46,10 @@ export const Gradient = () => {
             <h1 className="text-xl font-semibold">Gradix</h1>
           </div>
         </div>
-        <div className="flex justify-center items-center gap-3 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex justify-center items-center gap-2 border dark:border-gray-100/20 bg-[#f4f5f4] dark:bg-neutral-900 border-gray-300 rounded-2xl py-4 px-5 shadow-sm hover:shadow-md transition-shadow">
           <Button
             onClick={() => setSelectType({ type: "Text" })}
-            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 ${
               selectType.type === "Text" ? "ring-2 ring-primary/50" : ""
             }`}
           >
@@ -57,7 +57,7 @@ export const Gradient = () => {
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Gradient" })}
-            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 ${
               selectType.type === "Gradient" ? "ring-2 ring-primary/50" : ""
             }`}
           >
@@ -65,7 +65,7 @@ export const Gradient = () => {
           </Button>
           <Button
             onClick={() => setSelectType({ type: "Export" })}
-            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 ${
+            className={`p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 ${
               selectType.type === "Export" ? "ring-2 ring-primary/50" : ""
             }`}
           >
@@ -73,7 +73,7 @@ export const Gradient = () => {
           </Button>
           <Button
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200"
+            className="p-2.5 rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4"
           >
             {theme === "light" ? (
               <Moon className="w-5 h-5 text-black" />
