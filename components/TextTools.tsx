@@ -53,7 +53,7 @@ export const TextTools = () => {
         </div>
 
         <div
-          className="bg-background/50 p-4 rounded-lg border border-border"
+          className="bg-background/50 p-4 rounded-lg border border-border relative"
           ref={textColorPickupRef}
         >
           <label className="text-sm font-medium text-foreground/80 mb-2 block">
@@ -67,7 +67,7 @@ export const TextTools = () => {
             />
             {isTextColorPickerOpen && (
               <div
-                className="absolute top-20 left-4 z-10 shadow-xl rounded-lg overflow-hidden"
+                className="absolute top-22 left-4 z-10 bg-background p-4 rounded-lg shadow-lg border"
                 onMouseDown={(e) => e.preventDefault()}
               >
                 <HexColorPicker
