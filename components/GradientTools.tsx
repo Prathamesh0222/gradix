@@ -1,3 +1,5 @@
+"use client";
+
 import { useGradientState } from "@/app/store/gradientState";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
@@ -15,9 +17,27 @@ export const GradientTools = () => {
     setOpenColorPickerIndex,
   } = useGradientState();
 
+  const gradientRef = useRef<Array<HTMLDivElement | null>>([]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openColorPickerIndex !== null) {
+        const currentRef = gradientRef.current[openColorPickerIndex];
+        if (currentRef && !currentRef.contains(event.target as Node)) {
+          setOpenColorPickerIndex(null);
+        }
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openColorPickerIndex]);
+
   return (
     <div className="space-y-6 w-full">
-      <div className="bg-background/50 p-4 rounded-lg border ">
+      <div className="bg-background/50 p-4 rounded-lg border">
         <label className="text-sm font-medium text-foreground/80 mb-2 block">
           Gradient Direction
         </label>
@@ -42,28 +62,11 @@ export const GradientTools = () => {
         </label>
         <div className="space-y-3">
           {gradientColors.map((color, index) => {
-            const gradientRef = useRef<HTMLDivElement>(null);
-
-            useEffect(() => {
-              const handleClickOutside = (event: MouseEvent) => {
-                if (
-                  gradientRef.current &&
-                  !gradientRef.current.contains(event.target as Node) &&
-                  openColorPickerIndex === index
-                ) {
-                  setOpenColorPickerIndex(null);
-                }
-              };
-
-              document.addEventListener("mousedown", handleClickOutside);
-              return () => {
-                document.removeEventListener("mousedown", handleClickOutside);
-              };
-            }, [openColorPickerIndex, index]);
-
             return (
               <div
-                ref={gradientRef}
+                ref={(el) => {
+                  gradientRef.current[index] = el;
+                }}
                 key={index}
                 className="flex items-center gap-3 relative"
               >
