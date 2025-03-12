@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
+import DomToImage from "dom-to-image";
 
 export const ExportTools = () => {
   const [resolution, setResolution] = useState<"720p" | "1080p" | "4k">(

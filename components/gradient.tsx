@@ -115,7 +115,7 @@ export const Gradient = () => {
         </div>
         <div className="flex justify-center items-center h-full p-3 md:p-8">
           <div
-            className={`${
+            className={`gradient-preview ${
               isPhonePreview
                 ? "w-[180px] lg:w-[300px] md:w-[300px] h-[360px] lg:h-[480px] md:h-[600px]"
                 : "w-full lg:w-1/2 md:w-5/4 h-[300px] lg:h-1/2 md:h-3/4"
