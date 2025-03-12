@@ -123,7 +123,11 @@ export const GradientTools = () => {
             );
           })}
           <button
-            onClick={() => setGradientColors([...gradientColors, "#000000"])}
+            onClick={() => {
+              const randomColor =
+                "#" + Math.floor(Math.random() * 0xffffff).toString(16);
+              setGradientColors([...gradientColors, randomColor]);
+            }}
             className="w-full px-3 py-1.5 text-sm bg-background hover:bg-background/80 rounded-md border flex items-center justify-center gap-1 transition-colors"
           >
             <Plus className="w-4 h-4" />
