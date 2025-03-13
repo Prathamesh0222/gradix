@@ -66,7 +66,7 @@ export const TextTools = () => {
 
   return (
     <div className="w-full">
-      <div className="mt-12 md:mt-0 space-y-5">
+      <div className="md:mt-0 space-y-5">
         <div className="bg-background/60 p-4 rounded-xl border shadow-sm transition-all hover:shadow-md">
           <div className="flex items-center mb-3">
             <Edit className="w-4 h-4 mr-2 text-primary" />
