@@ -40,9 +40,9 @@ export const Gradient = () => {
       <div className="col-span-12 md:hidden flex justify-center items-center p-4 shadow-sm hover:shadow-md transition-all mx-2 mt-2">
         <div className="flex gap-2">
           <div className="bg-blue-700 md:p-1 p-1.5 rounded-full">
-            <Command className="text-white md:w-4 md:h-4 w-5 h-5" />
+            <Command className="text-white w-5 h-5" />
           </div>
-          <h1 className="md:text-lg text-xl font-semibold">Gradix</h1>
+          <h1 className="text-xl font-semibold">Gradix</h1>
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export const Gradient = () => {
         </div>
       </div>
 
-      <div className="flex flex-col md:max-w-[300px] md:min-w-[220px] gap-4 md:mx-2 my-2 mx-6 h-[calc(100vh-400px)] md:h-[calc(100vh-18px)] order-2 md:order-1">
+      <div className="flex flex-col md:max-w-[300px] md:min-w-[280px] gap-4 md:mx-2 my-2 mx-6 h-[calc(100vh-400px)] md:h-[calc(100vh-18px)] order-2 md:order-1">
         <div className="hidden md:flex items-center border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-2">
             <div className="bg-blue-700 p-2  rounded-full">
