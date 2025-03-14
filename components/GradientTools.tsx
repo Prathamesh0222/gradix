@@ -33,7 +33,7 @@ export const GradientTools = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [openColorPickerIndex]);
+  }, [openColorPickerIndex, setOpenColorPickerIndex]);
 
   return (
     <div className="space-y-6 w-full">

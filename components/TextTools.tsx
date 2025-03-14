@@ -1,7 +1,7 @@
 import { HexColorPicker } from "react-colorful";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useTextStore } from "@/app/store/textState";
 import { Edit, Droplets, Type, Weight, Palette } from "lucide-react";
 
@@ -24,14 +24,17 @@ export const TextTools = () => {
     useState<boolean>(false);
   const [activePreset, setActivePreset] = useState<string | null>(null);
 
-  const colorPresets = [
-    { name: "Pearl White", value: "#FFFFFF" },
-    { name: "Midnight Black", value: "#000000" },
-    { name: "Ocean Blue", value: "#0077CC" },
-    { name: "Sunset Orange", value: "#FF5733" },
-    { name: "Emerald Green", value: "#2ECC71" },
-    { name: "Royal Purple", value: "#9B59B6" },
-  ];
+  const colorPresets = useMemo(
+    () => [
+      { name: "Pearl White", value: "#FFFFFF" },
+      { name: "Midnight Black", value: "#000000" },
+      { name: "Ocean Blue", value: "#0077CC" },
+      { name: "Sunset Orange", value: "#FF5733" },
+      { name: "Emerald Green", value: "#2ECC71" },
+      { name: "Royal Purple", value: "#9B59B6" },
+    ],
+    []
+  );
 
   const fontWeightPresets = [
     { name: "Light", value: 300 },
@@ -62,7 +65,7 @@ export const TextTools = () => {
       (p) => p.value.toLowerCase() === textColor.toLowerCase()
     );
     setActivePreset(preset?.name || null);
-  }, [textColor]);
+  }, [textColor, colorPresets]);
 
   return (
     <div className="w-full">
