@@ -1,32 +1,18 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import {
-  Command,
-  Monitor,
-  Moon,
-  PaintBucket,
-  Share,
-  Smartphone,
-  Sun,
-  Text,
-} from "lucide-react";
+import { Command, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import { TextTools } from "./TextTools";
 import { useTextStore } from "@/app/store/textState";
 import { GradientTools } from "./GradientTools";
 import { useGradientState } from "@/app/store/gradientState";
 import { ExportTools } from "./ExportTools";
-
-interface ContentTypes {
-  type: "Gradient" | "Text" | "Export";
-}
+import { SelectButton } from "./SelectButton";
+import { useSelectState } from "@/app/store/selectState";
 
 export const Gradient = () => {
   const [isPhonePreview, setIsPhonePreview] = useState<boolean>(false);
   const { fontSize, fontWeight, text, textOpacity, textColor } = useTextStore();
-  const [selectType, setSelectType] = useState<ContentTypes>({ type: "Text" });
-  const { setTheme, theme } = useTheme();
+  const { type } = useSelectState();
   const { gradientDirection, gradientColors } = useGradientState();
 
   const generateGradientCSS = () => {
@@ -95,47 +81,14 @@ export const Gradient = () => {
           </div>
         </div>
 
-        <div className="flex justify-center items-center gap-2 border dark:border-gray-100/20 bg-[#f4f5f4] dark:bg-neutral-900 border-gray-300 rounded-xl sm:rounded-2xl py-3 sm:py-4 px-3 sm:px-5 shadow-sm hover:shadow-md transition-shadow">
-          <Button
-            onClick={() => setSelectType({ type: "Text" })}
-            className={`rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 h-12 ${
-              selectType.type === "Text" ? "ring-2 ring-primary/50" : ""
-            }`}
-          >
-            <Text className="w-5 h-5 dark:text-white text-black" />
-          </Button>
-          <Button
-            onClick={() => setSelectType({ type: "Gradient" })}
-            className={`md:p-2 p-2.5 md:rounded-lg rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 h-12 ${
-              selectType.type === "Gradient" ? "ring-2 ring-primary/50" : ""
-            }`}
-          >
-            <PaintBucket className="w-5 h-5 dark:text-white text-black" />
-          </Button>
-          <Button
-            onClick={() => setSelectType({ type: "Export" })}
-            className={`md:p-2 p-2.5 md:rounded-lg rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 h-12 ${
-              selectType.type === "Export" ? "ring-2 ring-primary/50" : ""
-            }`}
-          >
-            <Share className="w-5 h-5 dark:text-white text-black" />
-          </Button>
-          <Button
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="md:p-2 p-2.5 md:rounded-lg rounded-xl bg-background hover:bg-secondary/80 transition-all duration-200 w-1/4 h-12"
-          >
-            {theme === "light" ? (
-              <Moon className="w-5 h-5 text-black" />
-            ) : (
-              <Sun className="w-5 h-5 text-white" />
-            )}
-          </Button>
+        <div>
+          <SelectButton />
         </div>
 
         <div className="flex-1 flex flex-col items-center md:gap-2 gap-4 border dark:border-gray-100/20 border-gray-300 bg-[#f4f5f4] dark:bg-neutral-900 rounded-xl md:p-2 p-4 overflow-y-auto scrollbar-hide">
-          {selectType?.type === "Text" && <TextTools />}
-          {selectType?.type === "Gradient" && <GradientTools />}
-          {selectType?.type === "Export" && <ExportTools />}
+          {type === "Text" && <TextTools />}
+          {type === "Gradient" && <GradientTools />}
+          {type === "Export" && <ExportTools />}
         </div>
       </div>
     </div>
