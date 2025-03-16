@@ -13,9 +13,14 @@ export const Gradient = () => {
   const [isPhonePreview, setIsPhonePreview] = useState<boolean>(false);
   const { fontSize, fontWeight, text, textOpacity, textColor } = useTextStore();
   const { type } = useSelectState();
-  const { gradientDirection, gradientColors } = useGradientState();
+  const { gradientDirection, gradientColors, gradientType } =
+    useGradientState();
 
   const generateGradientCSS = () => {
+    if (gradientType === "radial") {
+      return `radial-gradient(circle, ${gradientColors.join(", ")})`;
+    }
+
     return `linear-gradient(${gradientDirection}deg, ${gradientColors.join(
       ", "
     )})`;

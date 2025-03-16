@@ -4,7 +4,7 @@ import { useGradientState } from "@/app/store/gradientState";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { HexColorPicker } from "react-colorful";
-import { Plus, X } from "lucide-react";
+import { Plus, X, Circle, MoveHorizontal } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 export const GradientTools = () => {
@@ -12,9 +12,11 @@ export const GradientTools = () => {
     gradientColors,
     openColorPickerIndex,
     gradientDirection,
+    gradientType,
     setGradientDirection,
     setGradientColors,
     setOpenColorPickerIndex,
+    setGradientType,
   } = useGradientState();
 
   const gradientRef = useRef<Array<HTMLDivElement | null>>([]);
@@ -37,22 +39,48 @@ export const GradientTools = () => {
 
   return (
     <div className="space-y-6 w-full">
+      {gradientType === "linear" && (
+        <div className="bg-background/50 p-4 rounded-lg border">
+          <label className="text-sm font-medium text-foreground/80 mb-2 block">
+            Gradient Direction
+          </label>
+          <div className="flex items-center gap-4">
+            <Input
+              type="range"
+              min="0"
+              max="360"
+              value={gradientDirection}
+              onChange={(e) => setGradientDirection(Number(e.target.value))}
+              className="w-full bg-background rounded-full appearance-none cursor-pointer"
+            />
+            <div className="w-16 px-3 py-1.5 bg-background rounded-md text-sm text-foreground/80 border">
+              {gradientDirection}°
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="bg-background/50 p-4 rounded-lg border">
         <label className="text-sm font-medium text-foreground/80 mb-2 block">
-          Gradient Direction
+          Gradient Type
         </label>
-        <div className="flex items-center gap-4">
-          <Input
-            type="range"
-            min="0"
-            max="360"
-            value={gradientDirection}
-            onChange={(e) => setGradientDirection(Number(e.target.value))}
-            className="w-full bg-background rounded-full appearance-none cursor-pointer"
-          />
-          <div className="w-16 px-3 py-1.5 bg-background rounded-md text-sm text-foreground/80 border">
-            {gradientDirection}°
-          </div>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => setGradientType("linear")}
+            variant={gradientType === "linear" ? "default" : "secondary"}
+            className="flex-1"
+          >
+            <MoveHorizontal className="w-4 h-4 mr-2" />
+            Linear
+          </Button>
+          <Button
+            onClick={() => setGradientType("radial")}
+            variant={gradientType === "radial" ? "default" : "secondary"}
+            className="flex-1"
+          >
+            <Circle className="w-4 h-4 mr-2" />
+            Radial
+          </Button>
         </div>
       </div>
 
