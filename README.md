@@ -2,7 +2,7 @@
 
 A modern web application for creating, customizing, and exporting beautiful gradient backgrounds for your design projects.
 
-![Gradix Mock](/gradix_mock.png)
+![Gradix Mock](./public/gradix_mock.png)
 
 ## Features
 
