@@ -2,6 +2,8 @@
 
 A modern web application for creating, customizing, and exporting beautiful gradient backgrounds for your design projects.
 
+![Gradix Mock](/gradix_mock.png)
+
 ## Features
 
 - **Create Linear and Radial Gradients**: Switch between gradient types with a click
