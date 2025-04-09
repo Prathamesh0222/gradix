@@ -17,6 +17,8 @@ export const TextTools = () => {
     setFontWeight,
     textOpacity,
     setTextOpacity,
+    fontFamily,
+    setFontFamily,
   } = useTextStore();
 
   const textColorPickupRef = useRef<HTMLDivElement>(null);
@@ -35,6 +37,14 @@ export const TextTools = () => {
     ],
     []
   );
+
+  const fontPresets = [
+    { name: "Arial", value: "Arial, sans-serif" },
+    { name: "Times New Roman", value: "Times New Roman, serif" },
+    { name: "Courier New", value: "Courier New, monospace" },
+    { name: "Georgia", value: "Georgia, serif" },
+    { name: "Verdana", value: "Verdana, sans-serif" },
+  ];
 
   const fontWeightPresets = [
     { name: "Light", value: 300 },
@@ -88,8 +98,33 @@ export const TextTools = () => {
           </div>
         </div>
 
+        <div className="bg-background/60 p-4 rounded-xl border shadow-sm transition-all hover:shadow-md">
+          <div className="flex items-center mb-3">
+            <label className="text-sm font-medium text-foreground/90">
+              Font
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {fontPresets.map((preset) => (
+              <button
+                key={preset.name}
+                onClick={() => setFontFamily(preset.value)}
+                className={`py-2 px-1 text-center rounded-lg transition-all ${
+                  fontFamily === preset.value
+                    ? "bg-primary text-white dark:text-black font-semibold"
+                    : "bg-background hover:bg-secondary/80"
+                }`}
+              >
+                <span className="text-xs mt-1 block opacity-70">
+                  {preset.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div
-          className="bg-background/60 p-4 rounded-xl border  shadow-sm hover:shadow-md transition-all relative"
+          className="bg-background/60 p-4 rounded-xl border shadow-sm hover:shadow-md transition-all relative"
           ref={textColorPickupRef}
         >
           <div className="flex items-center mb-3">

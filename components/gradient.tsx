@@ -11,7 +11,8 @@ import { useSelectState } from "@/app/store/selectState";
 
 export const Gradient = () => {
   const [isPhonePreview, setIsPhonePreview] = useState<boolean>(false);
-  const { fontSize, fontWeight, text, textOpacity, textColor } = useTextStore();
+  const { fontSize, fontWeight, text, textOpacity, textColor, fontFamily } =
+    useTextStore();
   const { type } = useSelectState();
   const { gradientDirection, gradientColors, gradientType } =
     useGradientState();
@@ -68,6 +69,7 @@ export const Gradient = () => {
                 fontWeight: fontWeight,
                 opacity: textOpacity,
                 color: textColor,
+                fontFamily: fontFamily,
               }}
             >
               {text}
