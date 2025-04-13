@@ -3,7 +3,14 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useTextStore } from "@/app/store/textState";
-import { Edit, Droplets, Type, Weight, Palette } from "lucide-react";
+import {
+  Edit,
+  Droplets,
+  Type,
+  Weight,
+  Palette,
+  CaseSensitive,
+} from "lucide-react";
 
 export const TextTools = () => {
   const {
@@ -39,11 +46,11 @@ export const TextTools = () => {
   );
 
   const fontPresets = [
-    { name: "Arial", value: "Arial, sans-serif" },
-    { name: "Times New Roman", value: "Times New Roman, serif" },
-    { name: "Courier New", value: "Courier New, monospace" },
-    { name: "Georgia", value: "Georgia, serif" },
     { name: "Verdana", value: "Verdana, sans-serif" },
+    { name: "Roboto", value: "var(--font-roboto)" },
+    { name: "Onest", value: "var(--font-onest)" },
+    { name: "Poppins", value: "var(--font-poppins)" },
+    { name: "Inter", value: "var(--font-inter)" },
   ];
 
   const fontWeightPresets = [
@@ -100,6 +107,7 @@ export const TextTools = () => {
 
         <div className="bg-background/60 p-4 rounded-xl border shadow-sm transition-all hover:shadow-md">
           <div className="flex items-center mb-3">
+            <CaseSensitive className="w-4 h-4 mr-2 text-primary" />
             <label className="text-sm font-medium text-foreground/90">
               Font
             </label>
@@ -110,6 +118,8 @@ export const TextTools = () => {
                 key={preset.name}
                 onClick={() => setFontFamily(preset.value)}
                 className={`py-2 px-1 text-center rounded-lg transition-all ${
+                  preset.value
+                } ${
                   fontFamily === preset.value
                     ? "bg-primary text-white dark:text-black font-semibold"
                     : "bg-background hover:bg-secondary/80"
@@ -229,7 +239,7 @@ export const TextTools = () => {
               Font Weight
             </label>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-4 ">
             <div className="grid grid-cols-5 gap-2">
               {fontWeightPresets.map((preset) => (
                 <button
