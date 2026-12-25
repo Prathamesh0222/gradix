@@ -2,28 +2,43 @@
 
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { Button } from "./button";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from "./popover";
 
-/** A swatch that opens a picker. HexColorInput only ever reports valid colours. */
-export function ColorField({
-  label,
-  color,
-  onChange,
-  onRemove,
-}: {
+interface ColorPickerProps {
   label: string;
   color: string;
   onChange: (color: string) => void;
   onRemove?: () => void;
-}) {
+}
+
+export function ColorField(props: ColorPickerProps) {
   return (
-    <Popover>
-      <PopoverTrigger
-        aria-label={`${label}, ${color}`}
-        title={color}
-        style={{ backgroundColor: color }}
+    <ColorPopover {...props}>
+      <button
+        aria-label={`${props.label}, ${props.color}`}
+        title={props.color}
+        style={{ backgroundColor: props.color }}
         className="size-8 shrink-0 rounded-lg shadow-[inset_0_0_0_1px_var(--hairline)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-foreground data-[state=open]:ring-offset-2 data-[state=open]:ring-offset-background"
       />
+    </ColorPopover>
+  );
+}
+
+export function ColorPopover({
+  label,
+  color,
+  onChange,
+  onRemove,
+  children,
+}: ColorPickerProps & { children: React.ReactElement }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-56 space-y-3" aria-label={label}>
         <HexColorPicker
           color={color}
