@@ -31,9 +31,13 @@ interface StudioState {
   future: Design[];
   tab: Tab;
   notice: string;
+  isReady: boolean;
   setTab: (tab: Tab) => void;
   setNotice: (notice: string) => void;
+  restore: (saved: Design | null) => void;
   update: (patch: Partial<Design>) => void;
+  beginGesture: () => void;
+  endGesture: () => void;
   undo: () => void;
   redo: () => void;
 }
@@ -43,6 +47,7 @@ const MERGE_WINDOW_MS = 600;
 
 let lastFields = "";
 let lastUpdateAt = 0;
+let isGesturing = false;
 
 const {
   type,
@@ -52,37 +57,49 @@ const {
   spread = DEFAULT_SPREAD,
 } = PRESET_GROUPS[0].presets[0];
 
+export const DEFAULT_DESIGN: Design = {
+  type,
+  angle,
+  colors,
+  points,
+  spread,
+  grain: 0,
+  sizeId: "1080p",
+  text: "Gradix",
+  textColor: "#ffffff",
+  fontSize: 14,
+  fontWeight: 500,
+  fontFamily: FONTS[0].value,
+  textOpacity: 90,
+  textX: 50,
+  textY: 50,
+  ...DEFAULT_FRAME,
+};
+
 export const useStudio = create<StudioState>((set) => ({
-  design: {
-    type,
-    angle,
-    colors,
-    points,
-    spread,
-    grain: 0,
-    sizeId: "1080p",
-    text: "Gradix",
-    textColor: "#ffffff",
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: FONTS[0].value,
-    textOpacity: 90,
-    textX: 50,
-    textY: 50,
-    ...DEFAULT_FRAME,
-  },
+  design: DEFAULT_DESIGN,
   past: [],
   future: [],
   tab: "gradient",
   notice: "",
+  isReady: false,
 
   setTab: (tab) => set({ tab }),
   setNotice: (notice) => set({ notice }),
 
+  restore: (saved) =>
+    set(({ past }) =>
+      saved && past.length === 0
+        ? { design: saved, isReady: true }
+        : { isReady: true },
+    ),
+
   update: (patch) => {
     const fields = Object.keys(patch).sort().join();
     const now = Date.now();
-    const merge = fields === lastFields && now - lastUpdateAt < MERGE_WINDOW_MS;
+    const merge =
+      fields === lastFields &&
+      (isGesturing || now - lastUpdateAt < MERGE_WINDOW_MS);
     lastFields = fields;
     lastUpdateAt = now;
 
@@ -91,6 +108,16 @@ export const useStudio = create<StudioState>((set) => ({
       past: merge ? past : [...past, design].slice(-HISTORY_LIMIT),
       future: [],
     }));
+  },
+
+  beginGesture: () => {
+    isGesturing = true;
+    lastFields = "";
+  },
+
+  endGesture: () => {
+    isGesturing = false;
+    lastFields = "";
   },
 
   undo: () => {

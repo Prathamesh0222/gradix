@@ -5,6 +5,7 @@ import { useStudio } from "@/app/store/studio";
 import { gradientToCss } from "@/lib/gradient";
 import { getGrainStyle } from "@/lib/grain";
 import { getSize } from "@/lib/studio-options";
+import { cn } from "@/lib/utils";
 import { ArtworkText } from "./artwork-text";
 import { MeshPoints } from "./mesh-points";
 import { ScreenshotFrame } from "./screenshot-frame";
@@ -20,6 +21,7 @@ export function Stage({
 }) {
   const design = useStudio((state) => state.design);
   const tab = useStudio((state) => state.tab);
+  const isReady = useStudio((state) => state.isReady);
   const { width, height } = getSize(design.sizeId);
   const { ref, scale } = useFitScale(width, height);
   const [showPoints, setShowPoints] = useState(true);
@@ -31,7 +33,10 @@ export function Stage({
       <SizeMenu />
       <div ref={ref} className="relative min-h-0 w-full flex-1">
         <div
-          className="absolute top-1/2 left-1/2 -translate-1/2"
+          className={cn(
+            "absolute top-1/2 left-1/2 -translate-1/2",
+            !isReady && "invisible",
+          )}
           style={{ width: width * scale, height: height * scale }}
         >
           <div className="size-full overflow-hidden rounded-xl shadow-float">

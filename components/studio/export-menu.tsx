@@ -18,13 +18,18 @@ export function ExportMenu({
   const { id, name, width, height } = getSize(design.sizeId);
   const css = `background: ${gradientToCss(design)};`;
 
-  const [exporting, setExporting] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState<"download" | "copy" | null>(null);
+  const [copied, setCopied] = useState<"image" | "css" | null>(null);
   const [error, setError] = useState("");
+
+  const showCopied = (what: "image" | "css") => {
+    setCopied(what);
+    setTimeout(() => setCopied(null), 1500);
+  };
 
   const downloadPng = async () => {
     if (!artworkRef.current) return;
-    setExporting(true);
+    setBusy("download");
     setError("");
     try {
       const blob = await renderArtwork(artworkRef.current, design, width, height);
@@ -38,7 +43,23 @@ export function ExportMenu({
       console.error("Export failed", cause);
       setError("The image could not be created. Try a smaller size.");
     } finally {
-      setExporting(false);
+      setBusy(null);
+    }
+  };
+
+  const copyImage = async () => {
+    if (!artworkRef.current) return;
+    setBusy("copy");
+    setError("");
+    try {
+      const png = renderArtwork(artworkRef.current, design, width, height);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      showCopied("image");
+    } catch (cause) {
+      console.error("Copying the image failed", cause);
+      setError("The image could not be copied. Use Download PNG instead.");
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -46,8 +67,7 @@ export function ExportMenu({
     setError("");
     try {
       await navigator.clipboard.writeText(css);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      showCopied("css");
     } catch {
       setError("The browser blocked copying. Select the code instead.");
     }
@@ -69,14 +89,39 @@ export function ExportMenu({
               {name} · {width} × {height}
             </span>
           </div>
-          <Button
-            onClick={downloadPng}
-            disabled={exporting}
-            className="w-full rounded-lg text-xs"
-          >
-            {exporting ? <LoaderCircle className="animate-spin" /> : <Download />}
-            {exporting ? "Creating image" : "Download PNG"}
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              onClick={downloadPng}
+              disabled={busy !== null}
+              className="rounded-lg text-xs"
+            >
+              {busy === "download" ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                <Download />
+              )}
+              {busy === "download" ? "Creating" : "Download PNG"}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={copyImage}
+              disabled={busy !== null}
+              className="rounded-lg border text-xs"
+            >
+              {busy === "copy" ? (
+                <LoaderCircle className="animate-spin" />
+              ) : copied === "image" ? (
+                <Check />
+              ) : (
+                <Copy />
+              )}
+              {busy === "copy"
+                ? "Copying"
+                : copied === "image"
+                  ? "Copied"
+                  : "Copy image"}
+            </Button>
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -89,8 +134,8 @@ export function ExportMenu({
             onClick={copyCss}
             className="w-full rounded-lg border text-xs"
           >
-            {copied ? <Check /> : <Copy />}
-            {copied ? "Copied" : "Copy CSS"}
+            {copied === "css" ? <Check /> : <Copy />}
+            {copied === "css" ? "Copied" : "Copy CSS"}
           </Button>
         </div>
 

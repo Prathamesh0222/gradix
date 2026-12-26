@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRight,
+  Eraser,
   Eye,
   EyeOff,
   Move,
@@ -9,7 +10,7 @@ import {
   Shuffle,
   Undo2,
 } from "lucide-react";
-import { useStudio } from "@/app/store/studio";
+import { DEFAULT_DESIGN, useStudio } from "@/app/store/studio";
 import { Button } from "@/components/ui/button";
 import { randomPalette, randomPoints } from "@/lib/gradient";
 
@@ -68,6 +69,10 @@ export function Toolbar({
           </ToolButton>
         </>
       )}
+      <div className="mx-1 h-4 w-px bg-border" />
+      <ToolButton label="Start over" onClick={() => update(DEFAULT_DESIGN)}>
+        <Eraser />
+      </ToolButton>
     </div>
   );
 }

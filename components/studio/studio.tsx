@@ -6,12 +6,15 @@ import { Inspector } from "./inspector";
 import { PresetPanel } from "./preset-panel";
 import { Stage } from "./stage";
 import { TopBar } from "./top-bar";
+import { useAutosave } from "./use-autosave";
 import { useImageInput } from "./use-image-input";
 
 export function Studio() {
   const artworkRef = useRef<HTMLDivElement>(null);
   const isDragging = useImageInput();
+  useAutosave();
   useUndoShortcuts();
+  useUndoGestures();
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_minmax(0,1fr)_288px] lg:grid-rows-[56px_minmax(0,1fr)]">
@@ -21,6 +24,19 @@ export function Studio() {
       <Inspector />
     </div>
   );
+}
+
+function useUndoGestures() {
+  useEffect(() => {
+    const { beginGesture, endGesture } = useStudio.getState();
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    window.addEventListener("pointerdown", beginGesture, options);
+    window.addEventListener("pointerup", endGesture, options);
+    window.addEventListener("pointercancel", endGesture, options);
+    window.addEventListener("blur", endGesture, { signal: listeners.signal });
+    return () => listeners.abort();
+  }, []);
 }
 
 function useUndoShortcuts() {

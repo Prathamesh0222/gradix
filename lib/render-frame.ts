@@ -20,17 +20,28 @@ export function drawFrame(
     return;
   }
 
-  const output = document.createElement("canvas");
-  output.width = width;
-  output.height = height;
-  const gl = output.getContext("webgl2");
-  if (!gl) throw new Error("WebGL is not available");
+  const gl = getTiltContext();
+  gl.canvas.width = width;
+  gl.canvas.height = height;
 
   const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
   const flat = drawFlatFrame(image, frame, frameBar, maxSize);
-  drawTilted(gl, flat, frame, tiltX, tiltY, width, height);
-  ctx.drawImage(output, 0, 0, width, height);
-  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  try {
+    drawTilted(gl, flat, frame, tiltX, tiltY, width, height);
+    ctx.drawImage(gl.canvas, 0, 0, width, height);
+  } finally {
+    gl.canvas.width = 1;
+    gl.canvas.height = 1;
+  }
+}
+
+let tiltContext: WebGL2RenderingContext | null = null;
+
+function getTiltContext() {
+  if (!tiltContext || tiltContext.isContextLost())
+    tiltContext = new OffscreenCanvas(1, 1).getContext("webgl2");
+  if (!tiltContext) throw new Error("WebGL is not available");
+  return tiltContext;
 }
 
 interface FlatFrame {
@@ -137,6 +148,7 @@ function drawTilted(
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
+    gl.deleteShader(shader);
   }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
@@ -157,7 +169,8 @@ function drawTilted(
     (sideY + 1) / 2,
   ]);
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
   const position = gl.getAttribLocation(program, "position");
   const uv = gl.getAttribLocation(program, "uv");
@@ -166,7 +179,8 @@ function drawTilted(
   gl.enableVertexAttribArray(uv);
   gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 24, 16);
 
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -187,7 +201,11 @@ function drawTilted(
 
   gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  if (gl.getError() !== gl.NO_ERROR) throw new Error("WebGL drawing failed");
+  const error = gl.getError();
+  gl.deleteTexture(texture);
+  gl.deleteBuffer(buffer);
+  gl.deleteProgram(program);
+  if (error !== gl.NO_ERROR) throw new Error("WebGL drawing failed");
 }
 
 function createProjection(
