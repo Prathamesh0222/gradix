@@ -96,7 +96,6 @@
     @apply bg-background text-foreground;
   }
   button:not(:disabled),
-  select,
   label:has(input[type="radio"]) {
     cursor: pointer;
   }
@@ -106,6 +105,7 @@
     ::after {
       transition-duration: 0s !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }

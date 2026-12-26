@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { DEFAULT_FRAME, type FrameSettings } from "@/lib/frame";
 import {
   DEFAULT_POINTS,
   DEFAULT_SPREAD,
@@ -7,9 +8,12 @@ import {
 } from "@/lib/gradient";
 import { FONTS, PRESET_GROUPS, type SizeId } from "@/lib/studio-options";
 
-export interface Design extends GradientSpec {
+export type Tab = "gradient" | "frame" | "text";
+
+export interface Design extends GradientSpec, FrameSettings {
   points: Point[];
   spread: number;
+  grain: number;
   sizeId: SizeId;
   text: string;
   textColor: string;
@@ -17,12 +21,17 @@ export interface Design extends GradientSpec {
   fontWeight: number;
   fontFamily: string;
   textOpacity: number;
+  textY: number;
 }
 
 interface StudioState {
   design: Design;
   past: Design[];
   future: Design[];
+  tab: Tab;
+  notice: string;
+  setTab: (tab: Tab) => void;
+  setNotice: (notice: string) => void;
   update: (patch: Partial<Design>) => void;
   undo: () => void;
   redo: () => void;
@@ -49,6 +58,7 @@ export const useStudio = create<StudioState>((set) => ({
     colors,
     points,
     spread,
+    grain: 0,
     sizeId: "1080p",
     text: "Gradix",
     textColor: "#ffffff",
@@ -56,9 +66,16 @@ export const useStudio = create<StudioState>((set) => ({
     fontWeight: 500,
     fontFamily: FONTS[0].value,
     textOpacity: 90,
+    textY: 50,
+    ...DEFAULT_FRAME,
   },
   past: [],
   future: [],
+  tab: "gradient",
+  notice: "",
+
+  setTab: (tab) => set({ tab }),
+  setNotice: (notice) => set({ notice }),
 
   update: (patch) => {
     const fields = Object.keys(patch).sort().join();

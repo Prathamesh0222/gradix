@@ -24,7 +24,7 @@ const STYLES: { value: GradientType; label: string }[] = [
 
 export function GradientPanel() {
   const { design, update } = useStudio();
-  const { type, angle, colors, spread } = design;
+  const { type, angle, colors, spread, grain } = design;
 
   return (
     <>
@@ -115,6 +115,17 @@ export function GradientPanel() {
           />
         </Section>
       )}
+
+      <Section title="Texture">
+        <SliderField
+          label="Grain"
+          value={grain}
+          min={0}
+          max={100}
+          unit="%"
+          onChange={(next) => update({ grain: next })}
+        />
+      </Section>
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useStudio } from "@/app/store/studio";
 import { gradientToCss } from "@/lib/gradient";
+import { getReadableTextColor } from "@/lib/match-palette";
 import { PRESET_GROUPS } from "@/lib/studio-options";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -26,7 +27,15 @@ export function PresetPanel() {
                   <button
                     key={name}
                     aria-pressed={css === current}
-                    onClick={() => update(gradient)}
+                    onClick={() =>
+                      update({
+                        ...gradient,
+                        textColor: getReadableTextColor(
+                          design.textColor,
+                          gradient.colors,
+                        ),
+                      })
+                    }
                     className="group w-20 shrink-0 text-left outline-none lg:w-auto"
                   >
                     <span

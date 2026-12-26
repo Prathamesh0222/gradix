@@ -11,30 +11,17 @@ import {
   removeColor,
   type Point,
 } from "@/lib/gradient";
+import { getPointInside, moveWithArrowKey } from "@/lib/position";
 
 const DRAG_THRESHOLD_PX = 3;
 
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
-};
-
-const toPercent = (value: number) =>
-  Math.round(Math.min(100, Math.max(0, value)) * 10) / 10;
 export function MeshPoints() {
   const { design, update } = useStudio();
   const { colors, points } = design;
   const areaRef = useRef<HTMLDivElement>(null);
 
-  const pointFromEvent = (event: React.MouseEvent): Point => {
-    const area = areaRef.current!.getBoundingClientRect();
-    return {
-      x: toPercent(((event.clientX - area.left) / area.width) * 100),
-      y: toPercent(((event.clientY - area.top) / area.height) * 100),
-    };
-  };
+  const pointFromEvent = (event: React.MouseEvent) =>
+    getPointInside(areaRef.current!, event);
 
   return (
     <div
@@ -125,14 +112,10 @@ function MeshPoint({
           dragged.current = false;
         }}
         onKeyDown={(event) => {
-          const arrow = ARROWS[event.key];
-          if (!arrow) return;
+          const moved = moveWithArrowKey(point, event);
+          if (!moved) return;
           event.preventDefault();
-          const step = event.shiftKey ? 10 : 1;
-          onMove({
-            x: toPercent(point.x + arrow[0] * step),
-            y: toPercent(point.y + arrow[1] * step),
-          });
+          onMove(moved);
         }}
       />
     </ColorPopover>
