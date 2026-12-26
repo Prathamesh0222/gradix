@@ -20,7 +20,7 @@ export function Toolbar({
   showPoints: boolean;
   onTogglePoints: () => void;
 }) {
-  const { design, past, future, update, undo, redo } = useStudio();
+  const { design, past, future, tab, update, undo, redo } = useStudio();
 
   return (
     <div
@@ -55,6 +55,10 @@ export function Toolbar({
           >
             <Move />
           </ToolButton>
+        </>
+      )}
+      {design.type === "mesh" && tab === "gradient" && (
+        <>
           <div className="mx-1 h-4 w-px bg-border" />
           <ToolButton
             label={showPoints ? "Hide points" : "Show points"}

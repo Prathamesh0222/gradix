@@ -19,14 +19,18 @@ export function SliderField({
 }) {
   const id = useId();
   const progress = (value - min) / (max - min);
+  const origin = min < 0 ? -min / (max - min) : 0;
 
   return (
     <div className="relative h-[34px] overflow-hidden rounded-lg border bg-control transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-ring">
       {/* The track stops short of the right edge, leaving room for the value. */}
       <div className="absolute inset-y-0 right-14 left-0">
         <div
-          className="absolute inset-y-0 left-0 bg-fill"
-          style={{ width: `${progress * 100}%` }}
+          className="absolute inset-y-0 bg-fill"
+          style={{
+            left: `${Math.min(origin, progress) * 100}%`,
+            width: `${Math.abs(progress - origin) * 100}%`,
+          }}
         />
         <input
           id={id}

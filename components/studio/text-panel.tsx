@@ -81,6 +81,14 @@ export function TextPanel() {
             onChange={(fontWeight) => update({ fontWeight })}
           />
           <SliderField
+            label="Height"
+            value={design.textY}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(textY) => update({ textY })}
+          />
+          <SliderField
             label="Opacity"
             value={design.textOpacity}
             min={0}

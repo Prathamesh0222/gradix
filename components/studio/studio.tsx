@@ -6,16 +6,18 @@ import { Inspector } from "./inspector";
 import { PresetPanel } from "./preset-panel";
 import { Stage } from "./stage";
 import { TopBar } from "./top-bar";
+import { useImageInput } from "./use-image-input";
 
 export function Studio() {
   const artworkRef = useRef<HTMLDivElement>(null);
+  const isDragging = useImageInput();
   useUndoShortcuts();
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_minmax(0,1fr)_288px] lg:grid-rows-[56px_minmax(0,1fr)]">
       <TopBar artworkRef={artworkRef} />
       <PresetPanel />
-      <Stage artworkRef={artworkRef} />
+      <Stage artworkRef={artworkRef} isDragging={isDragging} />
       <Inspector />
     </div>
   );

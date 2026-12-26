@@ -1,26 +1,33 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useStudio } from "@/app/store/studio";
 import { gradientToCss } from "@/lib/gradient";
-import { getSize, SIZES, type SizeId } from "@/lib/studio-options";
+import { getGrainStyle } from "@/lib/grain";
+import { getSize } from "@/lib/studio-options";
 import { MeshPoints } from "./mesh-points";
+import { ScreenshotFrame } from "./screenshot-frame";
+import { SizeMenu } from "./size-menu";
 import { Toolbar } from "./toolbar";
 
 export function Stage({
   artworkRef,
+  isDragging,
 }: {
   artworkRef: React.RefObject<HTMLDivElement | null>;
+  isDragging: boolean;
 }) {
   const design = useStudio((state) => state.design);
+  const tab = useStudio((state) => state.tab);
   const { width, height } = getSize(design.sizeId);
   const { ref, scale } = useFitScale(width, height);
   const [showPoints, setShowPoints] = useState(true);
+  const pointsVisible =
+    scale > 0 && showPoints && design.type === "mesh" && tab === "gradient";
 
   return (
-    <main className="bg-dots order-1 mx-3 flex h-[44dvh] shrink-0 flex-col items-center gap-3 rounded-2xl border bg-stage p-3 lg:order-none lg:mx-0 lg:mb-3 lg:h-auto lg:min-h-0 lg:gap-5 lg:p-5">
-      <SizeSelect />
+    <main className="bg-dots relative order-1 mx-3 flex h-[44dvh] shrink-0 flex-col items-center gap-3 rounded-2xl border bg-stage p-3 lg:order-none lg:mx-0 lg:mb-3 lg:h-auto lg:min-h-0 lg:gap-5 lg:p-5">
+      <SizeMenu />
       <div ref={ref} className="relative min-h-0 w-full flex-1">
         <div
           className="absolute top-1/2 left-1/2 -translate-1/2"
@@ -34,17 +41,33 @@ export function Stage({
               <div
                 ref={artworkRef}
                 data-artwork
-                className="grid size-full [container-type:size] place-items-center overflow-hidden"
+                className="relative size-full overflow-hidden [container-type:size]"
                 style={{ background: gradientToCss(design) }}
               >
+                {design.grain > 0 && (
+                  <div
+                    data-grain
+                    className="absolute inset-0"
+                    style={getGrainStyle(design.grain, width, height)}
+                  />
+                )}
+                {design.image && (
+                  <ScreenshotFrame
+                    design={design}
+                    image={design.image}
+                    artworkWidth={width}
+                    artworkHeight={height}
+                  />
+                )}
                 <p
-                  className="max-w-[90cqw] text-center leading-tight [overflow-wrap:anywhere] whitespace-pre-wrap"
+                  className="absolute left-1/2 w-max max-w-[90cqw] -translate-1/2 text-center leading-tight [overflow-wrap:anywhere] whitespace-pre-wrap"
                   style={{
                     color: design.textColor,
                     fontFamily: design.fontFamily,
                     fontSize: `${design.fontSize}cqmin`,
                     fontWeight: design.fontWeight,
                     opacity: design.textOpacity / 100,
+                    top: `${design.textY}%`,
                   }}
                 >
                   {design.text}
@@ -52,7 +75,9 @@ export function Stage({
               </div>
             </div>
           </div>
-          {design.type === "mesh" && showPoints && <MeshPoints />}
+          {pointsVisible && (
+            <MeshPoints />
+          )}
         </div>
       </div>
 
@@ -60,7 +85,34 @@ export function Stage({
         showPoints={showPoints}
         onTogglePoints={() => setShowPoints((shown) => !shown)}
       />
+
+      <Notice />
+      {isDragging && (
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl border-2 border-dashed border-ring bg-background/70 text-sm font-medium backdrop-blur-sm">
+          Drop your screenshot
+        </div>
+      )}
     </main>
+  );
+}
+
+function Notice() {
+  const notice = useStudio((state) => state.notice);
+  const setNotice = useStudio((state) => state.setNotice);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 6000);
+    return () => clearTimeout(timer);
+  }, [notice, setNotice]);
+
+  return (
+    <p
+      role="status"
+      className="absolute bottom-20 z-10 max-w-[90%] rounded-lg border bg-popover px-3 py-2 text-xs shadow-float empty:hidden"
+    >
+      {notice}
+    </p>
   );
 }
 
@@ -81,34 +133,4 @@ function useFitScale(width: number, height: number) {
   }, []);
 
   return { ref, scale: Math.min(box.width / width, box.height / height) };
-}
-
-function SizeSelect() {
-  const sizeId = useStudio((state) => state.design.sizeId);
-  const update = useStudio((state) => state.update);
-
-  return (
-    <div className="relative">
-      <select
-        aria-label="Artwork size"
-        value={sizeId}
-        onChange={(event) => update({ sizeId: event.target.value as SizeId })}
-        className="h-8 appearance-none rounded-lg border bg-popover pr-8 pl-3 text-xs font-medium shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {["Desktop", "Phone"].map((group) => (
-          <optgroup key={group} label={group}>
-            {SIZES.filter((size) => size.group === group).map((size) => (
-              <option key={size.id} value={size.id} className="bg-popover">
-                {size.name} · {size.width} × {size.height}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-      />
-    </div>
-  );
 }
