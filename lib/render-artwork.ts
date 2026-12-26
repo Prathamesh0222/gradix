@@ -1,5 +1,9 @@
 import type { Design } from "@/app/store/studio";
+import { getFrame } from "./frame";
 import { getMesh, type GradientSpec } from "./gradient";
+import { drawGrain } from "./grain";
+import { loadImage } from "./load-image";
+import { drawFrame } from "./render-frame";
 
 export async function renderArtwork(
   preview: HTMLElement,
@@ -7,9 +11,7 @@ export async function renderArtwork(
   width: number,
   height: number,
 ): Promise<Blob> {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available");
 
@@ -18,6 +20,14 @@ export async function renderArtwork(
   } else {
     ctx.fillStyle = createGradient(ctx, design, width, height);
     ctx.fillRect(0, 0, width, height);
+  }
+
+  if (design.grain > 0) drawGrain(ctx, design.grain, width, height);
+
+  if (design.image) {
+    const image = await loadImage(design.image.src);
+    const frame = getFrame(design, design.image, width, height);
+    drawFrame(ctx, image, frame, design);
   }
 
   const textElement = preview.querySelector("p");
@@ -35,15 +45,11 @@ export async function renderArtwork(
     }
   }
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) =>
-      blob ? resolve(blob) : reject(new Error("The canvas is too large")),
-    ),
-  );
+  return canvas.convertToBlob();
 }
 
 function drawMesh(
-  ctx: CanvasRenderingContext2D,
+  ctx: OffscreenCanvasRenderingContext2D,
   gradient: GradientSpec,
   width: number,
   height: number
@@ -66,7 +72,7 @@ function drawMesh(
 }
 
 function createGradient(
-  ctx: CanvasRenderingContext2D,
+  ctx: OffscreenCanvasRenderingContext2D,
   { type, angle, colors }: GradientSpec,
   width: number,
   height: number,

@@ -36,15 +36,15 @@ const MESH_FADE = [
   { offset: 1, opacity: 0 },
 ];
 
-function hexDigits(color: string) {
+export function hexDigits(color: string) {
   const digits = color.slice(1);
   return digits.length === 3 ? digits.replace(/./g, "$&$&") : digits;
 }
 
-const toHexByte = (value: number) =>
+export const toHexByte = (value: number) =>
   Math.round(value).toString(16).padStart(2, "0");
 
-function averageColor(colors: string[]) {
+export function averageColor(colors: string[]) {
   const channel = (start: number) =>
     colors.reduce(
       (sum, color) =>
