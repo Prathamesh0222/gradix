@@ -21,6 +21,7 @@ export interface Design extends GradientSpec, FrameSettings {
   fontWeight: number;
   fontFamily: string;
   textOpacity: number;
+  textX: number;
   textY: number;
 }
 
@@ -66,6 +67,7 @@ export const useStudio = create<StudioState>((set) => ({
     fontWeight: 500,
     fontFamily: FONTS[0].value,
     textOpacity: 90,
+    textX: 50,
     textY: 50,
     ...DEFAULT_FRAME,
   },

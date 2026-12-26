@@ -3,8 +3,8 @@
 import { useStudio } from "@/app/store/studio";
 import { Segmented } from "@/components/ui/segmented";
 import { FramePanel } from "./frame-panel";
-import { FramePosition } from "./frame-position";
 import { GradientPanel } from "./gradient-panel";
+import { PositionPad } from "./position-pad";
 import { TextPanel } from "./text-panel";
 
 export function Inspector() {
@@ -29,16 +29,14 @@ export function Inspector() {
         />
       </div>
       <div className="scrollbar-soft relative min-h-0 flex-1 overflow-y-auto">
-        {tab === "gradient" && <GradientPanel />}
-        {tab === "frame" && (
-          <>
-            <FramePanel />
-            <FramePosition className="border-t lg:hidden" />
-          </>
-        )}
-        {tab === "text" && <TextPanel />}
+        <div>
+          {tab === "gradient" && <GradientPanel />}
+          {tab === "frame" && <FramePanel />}
+          {tab === "text" && <TextPanel />}
+        </div>
+        {tab !== "gradient" && <PositionPad className="border-t lg:hidden" />}
       </div>
-      <FramePosition className="hidden shrink-0 border-t lg:block" />
+      <PositionPad className="hidden shrink-0 border-t lg:block" />
     </aside>
   );
 }
